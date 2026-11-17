@@ -728,6 +728,64 @@ describe("executeMutation", () => {
     expect(fake.browser.tabs.create).toHaveBeenCalledTimes(2);
   });
 
+  it("skips a tab the browser refuses to reopen on retry instead of deadlocking recovery", async () => {
+    const fake = createBrowser([
+      { id: 1, url: "https://a.example", title: "A", pinned: false, groupId: TAB_GROUP_NONE },
+      { id: 2, url: "file:///report.pdf", title: "R", pinned: false, groupId: TAB_GROUP_NONE },
+      { id: 3, url: "file:///report.pdf", title: "R", pinned: false, groupId: TAB_GROUP_NONE },
+    ]);
+    vi.stubGlobal("browser", fake.browser);
+    await executeMutation({ type: "dedupe", windowId: 7 });
+    fake.browser.tabs.create.mockRejectedValue(
+      new Error("Cannot navigate to a file URL without local file access."),
+    );
+
+    await expect(executeMutation({ type: "undo", windowId: 7 })).rejects.toThrow(
+      "Cannot navigate to a file URL",
+    );
+    await expect(executeMutation({ type: "undo", windowId: 7 })).resolves.toMatchObject({
+      type: "undo",
+      reopened: 0,
+    });
+    await expect(getMutationState(7)).resolves.toMatchObject({ recoveryRequired: false });
+    await expect(executeMutation({ type: "tidy", windowId: 7 })).resolves.toMatchObject({
+      type: "tidy",
+    });
+  });
+
+  it("measures an undo retry that ungroups a tab the earlier attempt reopened", async () => {
+    const fake = createBrowser(
+      [
+        { id: 1, url: "https://a.example", title: "A", pinned: false, groupId: TAB_GROUP_NONE },
+        { id: 100, url: "https://b.example", title: "B", pinned: false, groupId: 9 },
+      ],
+      [{ id: 9, title: "Mine", color: "red", collapsed: false }],
+    );
+    vi.stubGlobal("browser", fake.browser);
+    const unchanged = { id: 1, url: "https://a.example", index: 0, pinned: false, groupId: -1 };
+    await saveMutationHistory(7, {
+      pending: {
+        before: { snapshot: snapshot([unchanged]), close: [100] },
+        recoverTo: {
+          snapshot: snapshot([
+            unchanged,
+            { id: 2, url: "https://b.example", index: 1, pinned: false, groupId: -1 },
+          ]),
+          close: [],
+        },
+        reopened: { "2": 100 },
+        startedAt: 1,
+      },
+    });
+
+    await expect(executeMutation({ type: "undo", windowId: 7 })).resolves.toMatchObject({
+      type: "undo",
+      changed: true,
+    });
+    expect(fake.tabs.find((tab) => tab.id === 100)?.groupId).toBe(TAB_GROUP_NONE);
+    await expect(getMutationState(7)).resolves.toMatchObject({ recoveryRequired: false });
+  });
+
   it("keeps recovery pending when Chrome omits the created tab id", async () => {
     const fake = createBrowser([
       {

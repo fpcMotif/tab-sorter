@@ -57,17 +57,6 @@ describe("mutation history", () => {
     await expect(loadMutationHistory(7)).resolves.toEqual({});
   });
 
-  it("migrates the prior undo key once", async () => {
-    const undo = snapshot();
-    await fakeBrowser.storage.session.set({ "undo:7": undo });
-
-    const restorePoint = { snapshot: undo, close: [] };
-    await expect(loadMutationHistory(7)).resolves.toEqual({ undo: restorePoint });
-    await expect(fakeBrowser.storage.session.get(["undo:7", "mutation:7"])).resolves.toEqual({
-      "mutation:7": { undo: restorePoint },
-    });
-  });
-
   it("accepts each valid pending-recovery phase", async () => {
     const before = { snapshot: snapshot(), close: [20, 21] };
     const target = snapshot();

@@ -126,6 +126,7 @@ This file names the **domain**.
 - **Pending recovery** — the durable RestorePoint journal kept while a TabPlan mutation is in
   flight. A failure or worker restart leaves it recoverable and blocks non-undo mutation.
   Reopen progress is journaled so retry adopts a created tab instead of opening a duplicate.
+  A reopen the browser refuses on two attempts is skipped, so recovery cannot deadlock.
 
 ## The group reconciler
 
@@ -188,9 +189,10 @@ This file names the **domain**.
   undo restores that state. RestorePoint `close` ids make the toggle exact when the first undo
   reopened tabs under new ids.
 - **mutation history** (`lib/mutation-history.ts`) — one validated `MutationHistory` per window
-  in `browser.storage.session`: committed `undo` plus optional `pending`. It migrates the old
-  `undo:${windowId}` snapshot once. Malformed journal state is dropped. A no-op clears pending
-  and preserves prior undo; changed success promotes pre-state; failure leaves pending.
+  in `browser.storage.session`: committed `undo` plus optional `pending`. Malformed journal
+  state is dropped. A no-op clears pending and preserves prior undo; changed success promotes
+  pre-state; failure leaves pending. The full state model is in
+  [`docs/state-machines.md`](docs/state-machines.md).
 
 ## Where the seam extends (future / vocabulary-only)
 

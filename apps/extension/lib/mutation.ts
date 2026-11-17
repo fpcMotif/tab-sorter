@@ -225,7 +225,7 @@ function measurePlan(
     return beforeGroup !== afterGroup && afterGroup !== TAB_GROUP_NONE;
   }).length;
   const ungrouped = plan.ungroup.filter((id) => {
-    const beforeGroup = beforeTabs.get(id)!.groupId;
+    const beforeGroup = beforeTabs.get(id)?.groupId ?? TAB_GROUP_NONE;
     const afterGroup = afterTabs.get(id)?.groupId ?? TAB_GROUP_NONE;
 
     return beforeGroup !== TAB_GROUP_NONE && afterGroup === TAB_GROUP_NONE;
@@ -338,7 +338,9 @@ function enqueueExclusive<Result>(task: () => Promise<Result>): Promise<Result> 
   return result;
 }
 
-function recoveryRequired(message = "undo pending recovery before another mutation") {
+function recoveryRequired(
+  message = "This window has an unfinished change. Press Recover, then retry.",
+) {
   return protocolError("RECOVERY_REQUIRED", message);
 }
 
@@ -542,16 +544,31 @@ async function executeUndo(
       continue;
     }
 
-    if (pending.reopening !== tab.id) {
+    const retryingReopen = pending.reopening === tab.id;
+    if (!retryingReopen) {
       pending.reopening = tab.id;
       await savePending(history, pending);
     }
 
-    const created = (await browser.tabs.create({
-      active: false,
-      url: tab.url,
-      windowId: intent.windowId,
-    })) as RawTab;
+    let created: RawTab;
+    try {
+      created = (await browser.tabs.create({
+        active: false,
+        url: tab.url,
+        windowId: intent.windowId,
+      })) as RawTab;
+    } catch (cause) {
+      if (!retryingReopen) {
+        throw cause;
+      }
+
+      // A second refusal with no adoptable tab is the browser's answer, not an
+      // interruption (e.g. file:// without file access). Retrying forever would
+      // block this window, so restore everything else without this tab.
+      delete pending.reopening;
+      await savePending(history, pending);
+      continue;
+    }
     if (typeof created.id !== "number") {
       throw protocolError("MUTATION_FAILED", "browser did not return a reopened tab id");
     }

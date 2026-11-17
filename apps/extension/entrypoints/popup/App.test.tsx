@@ -84,6 +84,23 @@ describe("popup mutation routing", () => {
     expect(screen.getByRole("button", { name: /tidy this window/i })).toBeDisabled();
   });
 
+  it("reloads and offers recovery after a mutation fails mid-change", async () => {
+    mocks.getPopupData.mockResolvedValueOnce(popupData(2)).mockResolvedValue({
+      ...popupData(2, true),
+      recoveryRequired: true,
+    });
+    mocks.requestMutation.mockRejectedValue(
+      Object.assign(new Error("No tab with id: 5."), { code: "INTERNAL_ERROR" }),
+    );
+
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /tidy this window/i }));
+
+    expect(await screen.findByRole("button", { name: /recover/i })).toBeVisible();
+    expect(screen.getByRole("button", { name: /tidy this window/i })).toBeDisabled();
+    expect(screen.getByRole("alert")).toHaveTextContent(/press recover/i);
+  });
+
   it("hides the scope toggle when only one window is open", async () => {
     mocks.getPopupData.mockResolvedValue(popupData(3, false, 1));
 

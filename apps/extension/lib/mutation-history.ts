@@ -23,10 +23,6 @@ function historyKey(windowId: number): string {
   return `mutation:${windowId}`;
 }
 
-function legacyUndoKey(windowId: number): string {
-  return `undo:${windowId}`;
-}
-
 function isTabId(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0;
 }
@@ -211,24 +207,9 @@ function parseHistory(value: unknown, expectedWindowId: number): MutationHistory
 
 export async function loadMutationHistory(windowId: number): Promise<MutationHistory> {
   const key = historyKey(windowId);
-  const oldKey = legacyUndoKey(windowId);
-  const stored = (await browser.storage.session.get([key, oldKey])) as Record<string, unknown>;
-  const history = parseHistory(stored[key], windowId);
+  const stored = (await browser.storage.session.get(key)) as Record<string, unknown>;
 
-  if (history.undo !== undefined || history.pending !== undefined) {
-    return history;
-  }
-
-  const legacyUndo = isWindowSnapshot(stored[oldKey], windowId) ? stored[oldKey] : undefined;
-  if (legacyUndo === undefined) {
-    return {};
-  }
-
-  const migrated = { undo: { snapshot: legacyUndo, close: [] } };
-  await browser.storage.session.set({ [key]: migrated });
-  await browser.storage.session.remove(oldKey);
-
-  return migrated;
+  return parseHistory(stored[key], windowId);
 }
 
 export async function saveMutationHistory(

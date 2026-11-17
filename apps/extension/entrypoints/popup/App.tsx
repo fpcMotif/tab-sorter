@@ -361,10 +361,14 @@ const ACTION_FAILED_STATUS: Status = {
   message: "Couldn't complete that action. Try again.",
   tone: "error",
 };
+const RECOVERY_STATUS: Status = {
+  message: "That change didn't finish. Press Recover to restore this window.",
+  tone: "error",
+};
 
-function extractErrorStatus(error: unknown): Status {
-  // A cross-window extract blocked by a mid-recovery window arrives as a
-  // RECOVERY_REQUIRED protocol error whose message already names the window.
+function actionErrorStatus(error: unknown): Status {
+  // A mutation blocked by a mid-recovery window arrives as a RECOVERY_REQUIRED
+  // protocol error whose message already tells the user what to do.
   if (
     typeof error === "object" &&
     error !== null &&
@@ -549,8 +553,16 @@ function App() {
     disarmDedupe();
     dispatch({ type: "statusSet", status: IDLE_STATUS });
 
-    return run(action, () => {
-      dispatch({ type: "statusSet", status: ACTION_FAILED_STATUS });
+    return run(action, (error) => {
+      dispatch({ type: "statusSet", status: actionErrorStatus(error) });
+      // A failed change can leave a recovery journal; re-read it so Recover appears.
+      void loadData()
+        .then((next) => {
+          if (next.recoveryRequired) {
+            dispatch({ type: "statusSet", status: RECOVERY_STATUS });
+          }
+        })
+        .catch(() => undefined);
     });
   }
 
@@ -672,7 +684,8 @@ function App() {
         matcher,
         scope: scope === "all" ? "all" : undefined,
       }).catch((error: unknown) => {
-        dispatch({ type: "statusSet", status: extractErrorStatus(error) });
+        dispatch({ type: "statusSet", status: actionErrorStatus(error) });
+        void loadData().catch(() => undefined);
 
         return null;
       });

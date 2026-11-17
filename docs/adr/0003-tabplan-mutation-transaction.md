@@ -22,6 +22,11 @@ Chrome cannot create and journal a tab atomically. Retry therefore adopts the so
 post-baseline tab with the pending URL. Multiple matches fail with `RECOVERY_AMBIGUOUS`. A
 concurrent user tab with the same URL is indistinguishable. This is an accepted recovery limit.
 
+The first `tabs.create` rejection keeps pending recovery, because an interruption looks the
+same. If the retry finds no adoptable tab and `tabs.create` rejects again, the browser has
+refused that URL (for example `file://` without file access). Undo then skips that tab and
+restores the rest. Without this rule, every retry would fail and block the window.
+
 A no-op clears pending state and keeps prior undo. A changed success promotes the pre-state.
 Failure or restart leaves pending recovery. Non-undo work stays blocked until undo restores it.
 Sort and metadata-only tidy also record undo.
