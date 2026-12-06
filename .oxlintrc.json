@@ -1,0 +1,95 @@
+{
+  "$schema": "https://oxc.rs/schema/oxlintrc.json",
+  "plugins": ["import", "react", "typescript", "unicorn", "oxc"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "perf": "warn"
+  },
+  "rules": {
+    "no-console": ["warn", { "allow": ["error", "warn"] }],
+    "no-debugger": "error",
+    "eqeqeq": ["error", "always"],
+    "no-unneeded-ternary": "warn",
+    "no-else-return": "warn",
+    "prefer-const": "error",
+    "typescript/no-explicit-any": "error",
+    "react-in-jsx-scope": "off",
+    "sort-imports": "off",
+    "sort-keys": "off",
+    "group-exports": "off",
+    "filename-case": "off",
+    "no-duplicate-imports": "off",
+    "import/no-unassigned-import": "off",
+    "no-await-in-loop": "off",
+    "react/no-array-index-key": "off"
+  },
+  "settings": {
+    "react": {
+      "version": "19.0"
+    }
+  },
+  "env": {
+    "builtin": true,
+    "browser": true,
+    "es2024": true
+  },
+  "overrides": [
+    {
+      "files": ["src/entrypoints/popup/**/*.{ts,tsx}", "src/entrypoints/options/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@/lib/storage",
+                "importNames": ["commitPrefsPatch"],
+                "message": "Only background may write prefs via commitPrefsPatch; use requestPrefsPatch from @/lib/runtime."
+              },
+              {
+                "name": "@/lib/mutation-history",
+                "importNames": ["saveMutationHistory"],
+                "message": "Only background mutation transactions may write mutation history."
+              },
+              {
+                "name": "@/lib/mutation",
+                "message": "Popup and options must request mutations through @/lib/runtime."
+              },
+              {
+                "name": "@/lib/mutation-realize",
+                "message": "mutation-realize is private to src/lib/mutation.ts."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/lib/window-queries.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "./mutation-history",
+                "importNames": ["saveMutationHistory"],
+                "message": "window-queries.ts is read-only and must never write mutation history."
+              },
+              {
+                "name": "./mutation",
+                "message": "window-queries.ts is read-only."
+              },
+              {
+                "name": "./mutation-realize",
+                "message": "window-queries.ts is read-only."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "ignorePatterns": [".output", ".wxt", "node_modules", "dist"]
+}

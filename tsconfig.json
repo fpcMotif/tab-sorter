@@ -1,4 +1,9 @@
 {
-  "extends": "@tab-sorter/config/tsconfig.base.json",
-  "files": []
+  "extends": ["./.wxt/tsconfig.json", "@tab-sorter/config/tsconfig.base.json"],
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["node", "chrome", "vitest/globals", "@testing-library/jest-dom/vitest"]
+  },
+  "include": ["src", ".wxt/wxt.d.ts", "wxt.config.ts", "vitest.config.ts", "vitest.setup.ts"]
 }

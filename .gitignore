@@ -8,9 +8,6 @@ dist
 build
 *.tsbuildinfo
 
-# Generated files
-apps/web/src/routeTree.gen.ts
-
 # Environment variables
 .env
 .env*.local
@@ -53,5 +50,8 @@ coverage
 tmp
 temp
 
-# WXT (stray root-level cache when a WXT command runs from the repo root)
+# WXT generated types and bundle stats
 .wxt
+stats.html
+stats-*.json
+web-ext.config.ts

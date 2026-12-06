@@ -1,0 +1,17 @@
+
+
+@layer stageshow {
+
+  .ss-facepile {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .ss-facepile__face {
+    display: flex;
+  }
+
+  .ss-facepile__face + .ss-facepile__face {
+    margin-left: var(--ss-overlap);
+  }
+}

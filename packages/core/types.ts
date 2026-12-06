@@ -14,6 +14,12 @@ export interface TabLite {
 
 export type SortMode = "title" | "domain";
 
+export type ExtractMatcher =
+  | { type: "domain"; domain: string }
+  | { type: "regex"; source: string; flags?: string };
+
+export type ExtractScope = "window" | "all";
+
 // The 9 values chrome.tabGroups accepts for a group color.
 export type GroupColor =
   | "grey"
@@ -49,7 +55,7 @@ export interface GroupSpec {
   tabIds: number[];
 }
 
-// The widened seam (CONTEXT.md "TabPlan"). Invariants the pure layer guarantees:
+// The widened seam (GLOSSARY.md "TabPlan"). Invariants the pure layer guarantees:
 // - `order` is a permutation of the live unclosed tab ids, pinned-first
 //   (never-interleave construction, generalized). Empty `order` means
 //   "leave positions alone" (the dedupe case).

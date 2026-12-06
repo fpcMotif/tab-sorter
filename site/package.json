@@ -1,0 +1,41 @@
+{
+  "name": "web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tab Sorter — interactive showcase, guide, and extension download",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5178",
+    "prebuild": "bun ./scripts/bundle-extension.mjs",
+    "build": "vite build",
+    "preview": "vite preview --port 4178",
+    "deploy": "bun run build && bunx wrangler pages deploy dist --project-name tab-sorter --commit-dirty=true",
+    "check-types": "bun --bun tsc -p tsconfig.src.json && bun --bun tsc -p tsconfig.vendor.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "lint": "bun --bun oxlint -c .oxlintrc.json src",
+    "format": "bun --bun oxfmt --write 'src/**/*.ts' 'src/**/*.tsx'",
+    "format:check": "bun --bun oxfmt --check 'src/**/*.ts' 'src/**/*.tsx'"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@tab-sorter/config": "*",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.4",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.0.2",
+    "@vitest/coverage-v8": "^5.0.3",
+    "jsdom": "^30.1.2",
+    "oxfmt": "^0.72.0",
+    "oxlint": "^1.87.0",
+    "typescript": "next",
+    "vite": "^8.0.16",
+    "vitest": "^5.0.3"
+  }
+}

@@ -1,0 +1,63 @@
+
+
+@layer stageshow {
+  .ss-expand {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .ss-expand__content {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ss-expand[data-launch] {
+    transform-origin: 0 0;
+    will-change: transform;
+    background-color: transparent;
+    transition:
+      transform var(--ss-expand-ms) var(--ss-expand-ease),
+      clip-path var(--ss-expand-ms) var(--ss-expand-ease),
+      background-color calc(var(--ss-expand-ms) * 0.25) ease calc(var(--ss-expand-ms) * 0.7);
+  }
+
+  .ss-expand[data-launch][data-open] {
+    background-color: var(--ss-expand-bg, var(--ss-surface));
+    transition:
+      transform var(--ss-expand-ms) var(--ss-expand-ease),
+      clip-path var(--ss-expand-ms) var(--ss-expand-ease),
+      background-color calc(var(--ss-expand-ms) * 0.4) ease;
+  }
+
+  .ss-expand[data-launch] > .ss-expand__content {
+    opacity: 0;
+    transition: opacity calc(var(--ss-expand-ms) * 0.25) ease calc(var(--ss-expand-ms) * 0.6);
+  }
+
+  .ss-expand[data-launch][data-open] > .ss-expand__content {
+    opacity: 1;
+    transition: opacity calc(var(--ss-expand-ms) * 0.4) ease calc(var(--ss-expand-ms) * 0.3);
+  }
+
+  .ss-expand__face {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    pointer-events: none;
+    transition: opacity calc(var(--ss-expand-ms) * 0.3) ease calc(var(--ss-expand-ms) * 0.65);
+  }
+
+  .ss-expand__face > * {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+
+  .ss-expand[data-open] > .ss-expand__face {
+    opacity: 0;
+    transition: opacity calc(var(--ss-expand-ms) * 0.4) ease;
+  }
+}

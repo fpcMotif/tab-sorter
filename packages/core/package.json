@@ -20,21 +20,20 @@
     "./prefs": "./prefs.ts"
   },
   "scripts": {
-    "check-types": "bunx tsgo -config tsconfig.json",
+    "check-types": "bun --bun tsc -p tsconfig.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "lint": "oxlint -c .oxlintrc.json .",
-    "format": "oxfmt --write '**/*.ts'",
-    "format:check": "oxfmt --check '**/*.ts'"
+    "lint": "bun --bun oxlint -c .oxlintrc.json .",
+    "format": "bun --bun oxfmt --write '**/*.ts'",
+    "format:check": "bun --bun oxfmt --check '**/*.ts'"
   },
   "devDependencies": {
     "@tab-sorter/config": "*",
-    "@rslint/tsgo": "^0.6.2",
-    "@types/node": "^25.9.3",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.9",
-    "@vitest/coverage-v8": "^4.1.9",
-    "oxlint": "^1.70.0",
-    "oxfmt": "^0.55.0"
+    "@types/node": "^26.6.4",
+    "typescript": "next",
+    "vitest": "^5.0.3",
+    "@vitest/coverage-v8": "^5.0.3",
+    "oxlint": "^1.87.0",
+    "oxfmt": "^0.72.0"
   }
 }

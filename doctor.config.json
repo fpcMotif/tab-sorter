@@ -1,15 +1,30 @@
 {
   "$schema": "https://react.doctor/schema/config.json",
   "projects": [
-    "apps/extension"
+    "."
   ],
   "rules": {},
   "ignore": {
-    "files": ["**/.output/**", "**/.wxt/**"],
+    "files": ["**/dist/**", "**/.wxt/**", "site/**", "packages/**", "tools/**", "docs/**", "design/**"],
     "overrides": [
       {
-        "files": ["entrypoints/**", "hooks/**"],
+        "files": ["src/entrypoints/**", "src/hooks/**"],
         "rules": ["deslop/unused-file"]
+      },
+      {
+        "files": ["src/lib/mutation-realize.ts", "src/lib/mutation.ts", "src/lib/tabs-service.ts"],
+        "rules": ["react-doctor/async-await-in-loop"]
+      },
+      {
+        "files": ["src/lib/runtime.ts"],
+        "rules": ["react-doctor/js-set-map-lookups"]
+      },
+      {
+        "files": ["src/entrypoints/popup/App.tsx", "src/entrypoints/options/App.tsx"],
+        "rules": [
+          "react-doctor/no-giant-component",
+          "react-doctor/no-high-complexity-react-function"
+        ]
       }
     ],
     "rules": ["deslop/unused-dev-dependency"]
