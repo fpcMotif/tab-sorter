@@ -72,6 +72,37 @@ module.exports = {
       from: {},
       to: { circular: true },
     },
+    {
+      name: "core-is-chrome-free",
+      comment: "packages/core stays pure and never depends on extension source or wxt.",
+      severity: "error",
+      from: { path: `^${R}/core/` },
+      to: { path: "^src/|wxt" },
+    },
+    {
+      name: "mutation-realize-is-private",
+      comment: "mutation-realize.ts is private to mutation.ts and realize/fuzz tests.",
+      severity: "error",
+      from: {
+        pathNot:
+          "^src/lib/mutation(\\.test)?\\.ts$|^src/lib/mutation-realize(\\.test)?\\.ts$|^src/lib/realize\\.fuzz\\.test\\.ts$",
+      },
+      to: { path: "^src/lib/mutation-realize\\.ts$" },
+    },
+    {
+      name: "background-is-sole-mutation-caller",
+      comment: "Popup and options must request mutations through runtime.ts, never import mutation.ts.",
+      severity: "error",
+      from: { path: "^src/entrypoints/(popup|options)/" },
+      to: { path: "^src/lib/mutation\\.ts$" },
+    },
+    {
+      name: "window-queries-is-read-only",
+      comment: "window-queries.ts is read-only and never imports mutation executors or history writers.",
+      severity: "error",
+      from: { path: "^src/lib/window-queries\\.ts$" },
+      to: { path: "^src/lib/mutation(\\-realize)?\\.ts$" },
+    },
 
     // --- Layering (optional, off by default) ----------------------------------
     // Interface-hiding controls HOW you import (through the entry points).
@@ -87,7 +118,8 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    exclude: { path: "(^|/)node_modules/|(^|/)\\.wxt/|(^|/)\\.output/" },
+    exclude: { path: "(^|/)node_modules/|(^|/)\\.wxt/|(^|/)dist/" },
+    parser: "swc",
     tsConfig: { fileName: "tsconfig.json" },
     enhancedResolveOptions: {
       extensions: [".ts", ".tsx", ".js", ".jsx", ".json"],

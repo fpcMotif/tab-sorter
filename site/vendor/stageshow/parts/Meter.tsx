@@ -1,0 +1,11 @@
+import type { CSSProperties } from 'react'
+import './Meter.css'
+
+export function Meter({ value, tone = 'accent', className, style, ...rest }: { value: number; tone?: 'accent' | 'danger' | 'warning' | 'success' | 'ink'; className?: string; style?: CSSProperties } & Record<`data-${string}`, unknown>) {
+  return (
+    <span {...rest} className={`ss-meter${className ? ` ${className}` : ''}`} data-tone={tone} style={style}>
+
+      <span className="ss-meter__fill" style={{ clipPath: `inset(0 ${(1 - Math.max(0, Math.min(1, value))) * 100}% 0 0 round 3px)` }} />
+    </span>
+  )
+}

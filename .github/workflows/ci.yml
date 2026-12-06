@@ -33,7 +33,7 @@ jobs:
       - name: Test
         run: bun run test:coverage
 
-      # Runs before the build so the generated .output/ bundle is never scanned
+      # Runs before the build so the generated dist/ bundle is never scanned
       # (its minified React chunks trip the security/dead-code heuristics).
       - name: React Doctor
         run: bun run check:doctor

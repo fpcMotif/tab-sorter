@@ -1,9 +1,11 @@
 {
   "name": "tab-sorter",
+  "version": "0.0.0",
   "private": true,
+  "description": "Tab Sorter — sort, extract, and export your browser tabs",
   "workspaces": [
-    "apps/*",
-    "packages/*"
+    "packages/*",
+    "site"
   ],
   "type": "module",
   "scripts": {
@@ -13,29 +15,50 @@
     "qa:smoke": "bun --no-env-file tools/qa/run.mjs smoke",
     "qa:setup": "bun --no-env-file tools/qa/run.mjs setup",
     "qa:doctor": "bun --no-env-file tools/qa/run.mjs doctor",
-    "dev": "bun run --filter='*' dev",
-    "build": "bun run --filter='*' build",
-    "check-types": "bun run --filter='*' check-types",
-    "test": "bun run --filter='*' test",
-    "test:coverage": "bun run --filter='*' test:coverage",
-    "lint": "bun run --filter='*' lint && bun run lint:boundaries",
-    "lint:boundaries": "depcruise apps packages",
-    "format": "bun run --filter='*' format",
-    "format:check": "bun run --filter='*' format:check",
+    "dev": "bunx wxt --port 5555",
+    "dev:firefox": "bunx wxt -b firefox",
+    "build": "bunx wxt build",
+    "build:firefox": "bunx wxt build -b firefox",
+    "zip": "bunx wxt zip",
+    "zip:firefox": "bunx wxt zip -b firefox",
+    "postinstall": "bunx wxt prepare",
+    "check-types": "bun --bun tsc -p tsconfig.json && bun run --filter='./packages/*' --filter='./site' check-types",
+    "test": "vitest run && bun run --filter='./packages/*' test",
+    "test:coverage": "vitest run --coverage && bun run --filter='./packages/*' test:coverage",
+    "test:watch": "vitest",
+    "lint": "bun --bun oxlint -c .oxlintrc.json src *.ts && bun run --filter='./packages/*' --filter='./site' lint && bun run lint:boundaries",
+    "lint:boundaries": "depcruise src packages",
+    "format": "bun --bun oxfmt --write src '*.ts' 'src/**/*.css' 'src/**/*.html' &&bun run --filter='./packages/*' --filter='./site' format",
+    "format:check": "bun --bun oxfmt --check src '*.ts' 'src/**/*.css' 'src/**/*.html' &&bun run --filter='./packages/*' --filter='./site' format:check",
     "check:doctor": "react-doctor --yes --blocking warning"
   },
   "dependencies": {
+    "@tab-sorter/core": "*",
     "dotenv": "^18.0.6",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@rslint/tsgo": "^0.7.3",
+    "@swc/core": "^1.16.22",
     "@tab-sorter/config": "*",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/chrome": "^0.3.4",
+    "@types/node": "^26.6.4",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.0.3",
+    "@webext-core/fake-browser": "^2.0.1",
+    "@wxt-dev/module-react": "^1.2.2",
     "dependency-cruiser": "^18.5.0",
+    "jsdom": "^30.1.2",
     "oxfmt": "^0.72.0",
     "oxlint": "^1.87.0",
     "react-doctor": "0.9.17",
-    "typescript": "next"
+    "typescript": "next",
+    "vitest": "^5.0.3",
+    "wxt": "^0.21.4"
   },
   "packageManager": "bun@1.3.14"
 }

@@ -1,1 +1,7 @@
-Packages are deep modules — see [packages/README.md](./packages/README.md) before adding or importing one.
+Run from repo root:
+- `bun run format:check`
+- `bun run lint`
+- `bun run check-types`
+- `bun run test:coverage`
+- `bun run check:doctor`
+- `bun run build`

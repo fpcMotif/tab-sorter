@@ -8,7 +8,7 @@
       "argv": ["bun", "run", "dev"]
     },
     "build": {
-      "cwd": "apps/extension",
+      "cwd": ".",
       "argv": ["bun", "run", "build"]
     },
     "test": {
@@ -20,6 +20,6 @@
     }
   },
   "extension": {
-    "directory": "apps/extension/.output/chrome-mv3"
+    "directory": "dist/chrome-mv3"
   }
 }

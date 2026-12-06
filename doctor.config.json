@@ -1,26 +1,26 @@
 {
   "$schema": "https://react.doctor/schema/config.json",
   "projects": [
-    "apps/extension"
+    "."
   ],
   "rules": {},
   "ignore": {
-    "files": ["**/.output/**", "**/.wxt/**"],
+    "files": ["**/dist/**", "**/.wxt/**", "site/**", "packages/**", "tools/**", "docs/**", "design/**"],
     "overrides": [
       {
-        "files": ["entrypoints/**", "hooks/**"],
+        "files": ["src/entrypoints/**", "src/hooks/**"],
         "rules": ["deslop/unused-file"]
       },
       {
-        "files": ["lib/mutation-realize.ts", "lib/mutation.ts", "lib/tabs-service.ts"],
+        "files": ["src/lib/mutation-realize.ts", "src/lib/mutation.ts", "src/lib/tabs-service.ts"],
         "rules": ["react-doctor/async-await-in-loop"]
       },
       {
-        "files": ["lib/runtime.ts"],
+        "files": ["src/lib/runtime.ts"],
         "rules": ["react-doctor/js-set-map-lookups"]
       },
       {
-        "files": ["entrypoints/popup/App.tsx", "entrypoints/options/App.tsx"],
+        "files": ["src/entrypoints/popup/App.tsx", "src/entrypoints/options/App.tsx"],
         "rules": [
           "react-doctor/no-giant-component",
           "react-doctor/no-high-complexity-react-function"

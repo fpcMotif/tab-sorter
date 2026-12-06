@@ -14,6 +14,12 @@ export interface TabLite {
 
 export type SortMode = "title" | "domain";
 
+export type ExtractMatcher =
+  | { type: "domain"; domain: string }
+  | { type: "regex"; source: string; flags?: string };
+
+export type ExtractScope = "window" | "all";
+
 // The 9 values chrome.tabGroups accepts for a group color.
 export type GroupColor =
   | "grey"
