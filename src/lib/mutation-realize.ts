@@ -53,13 +53,14 @@ async function applyOrder(orderedIds: number[], windowId: number): Promise<void>
   const currentOrder = liveOrder.filter((id) => survivors.has(id));
   const targetOrder = orderedIds.filter((id) => survivors.has(id));
   const strip = [...liveOrder];
+  const hasForeign = liveOrder.length !== currentOrder.length;
 
   for (const { id, index } of planMoves(currentOrder, targetOrder)) {
     strip.splice(strip.indexOf(id), 1);
-    const survivorPositions = strip.flatMap((tabId, position) =>
-      survivors.has(tabId) ? [position] : [],
-    );
-    const absoluteIndex = survivorPositions[index] ?? strip.length;
+    const absoluteIndex = hasForeign
+      ? (strip.flatMap((tabId, position) => (survivors.has(tabId) ? [position] : []))[index] ??
+        strip.length)
+      : Math.min(index, strip.length);
     strip.splice(absoluteIndex, 0, id);
     await browser.tabs.move(id, { index: absoluteIndex });
   }
