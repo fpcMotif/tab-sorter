@@ -20,7 +20,7 @@
     "./prefs": "./prefs.ts"
   },
   "scripts": {
-    "check-types": "bun --bun tsc -p tsconfig.json",
+    "check-types": "bun --bun tsrs -p tsconfig.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "lint": "bun --bun oxlint -c .oxlintrc.json .",
@@ -30,6 +30,7 @@
   "devDependencies": {
     "@tab-sorter/config": "*",
     "@types/node": "^26.6.4",
+    "tsrs": "^7.1.0",
     "typescript": "next",
     "vitest": "^5.0.3",
     "@vitest/coverage-v8": "^5.0.3",

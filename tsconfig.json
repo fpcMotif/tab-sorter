@@ -5,5 +5,12 @@
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "types": ["node", "chrome", "vitest/globals", "@testing-library/jest-dom/vitest"]
   },
-  "include": ["src", ".wxt/wxt.d.ts", "wxt.config.ts", "vitest.config.ts", "vitest.setup.ts"]
+  "include": [
+    "src",
+    ".wxt/wxt.d.ts",
+    "wxt.config.ts",
+    "vitest.config.ts",
+    "vitest.setup.ts",
+    "vitest.setup.dom.ts"
+  ]
 }
